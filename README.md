@@ -10,7 +10,7 @@
 apk add curl
 ```
 
-下载[giwifi-login_v2.2.sh](giwifi-login_v2.2.sh)
+下载[giwifi-login_v2.2.sh](https://github.com/wazhrrr/giwifi-openwrt/releases/download/2.2/giwifi-login_v2.2.sh)
 
 创建文件夹
 ```sh
