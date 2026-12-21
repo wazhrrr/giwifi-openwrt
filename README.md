@@ -14,7 +14,6 @@ apk add curl
 
 创建文件夹
 ```sh
-cd /
 mkdir /home
 ```
 
