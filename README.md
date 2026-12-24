@@ -9,6 +9,7 @@
 ```sh
 apk update
 apk add curl
+apk add jsonfilter  #仅用于解析认证结果，不作为前置依赖
 ```
 
 下载[giwifi-login.sh](https://github.com/wazhrrr/giwifi-openwrt/releases/download/2.2/giwifi-login.sh)
