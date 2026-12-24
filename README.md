@@ -10,7 +10,7 @@
 apk add curl
 ```
 
-下载[giwifi-login_v2.2.sh](https://github.com/wazhrrr/giwifi-openwrt/releases/download/2.2/giwifi-login_v2.2.sh)
+下载[giwifi-login.sh](https://github.com/wazhrrr/giwifi-openwrt/releases/download/2.2/giwifi-login.sh)
 
 创建文件夹
 ```sh
@@ -19,16 +19,16 @@ mkdir /home
 
 电脑终端使用ssh把脚本上传到路由器
 ```powershell
-scp -O "giwifi-login_v2.2.sh" root@192.168.1.1:/home/
+scp -O "giwifi-login.sh" root@192.168.1.1:/home/
 ```
 改为可执行权限
 ```sh
 cd /home
-chmod 755 giwifi-login_v2.2.sh
+chmod 755 giwifi-login.sh
 ```
 运行
 ```sh
-./giwifi-login_v2.2.sh
+./giwifi-login.sh
 ```
 
 # 命令
