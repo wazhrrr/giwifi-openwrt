@@ -2,8 +2,10 @@
 适用openwrt的giwifi认证脚本，通过shell脚本发送登陆请求  
 可以通过cron实现自动执行脚本  
 
-
-# 使用方法
+## 使用问题
+- 如果路由器通过WiFi连接校园网要把脚本第145行的wan改为wwan
+- 触发设备绑定限制用电脑连接路由器网络后登陆一次(用手机登陆路由器会被顶掉)
+## 使用方法
 
 安装依赖
 ```sh
@@ -33,7 +35,7 @@ chmod 755 giwifi-login.sh
 ./giwifi-login.sh
 ```
 
-# 命令
+## 命令
 ```sh
 giwifi-login.sh          # 检测在线状态，掉线则自动登（可以配和cron用）
 giwifi-login.sh login    # 强制登录（先登出再登录）
