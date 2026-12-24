@@ -7,6 +7,7 @@
 
 安装依赖
 ```sh
+apk update
 apk add curl
 ```
 
