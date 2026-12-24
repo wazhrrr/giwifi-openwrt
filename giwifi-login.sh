@@ -166,7 +166,7 @@ is_online() {
 fetch_portal_page() {
     USER_IP=$(get_user_ip)
     if [ -z "$USER_IP" ]; then
-        log "ERROR: 拿不到本机 IP，请手动配置 WAN_IF"
+        log "ERROR: 拿不到本机 IP"
         return 1
     fi
     rm -f "$PAGE"
@@ -205,7 +205,7 @@ do_login() {
     [ -n "$DATA" ] || { log "ERROR: AES 加密失败"; return 1; }
 
     ROUND=$(awk 'BEGIN{srand(); print int(rand()*1000)}')
-    RESP=$(curl -s -m 10 -b "$COOKIE" -c "$COOKIE" -A "$UA" \
+    RESP=$(curl -sS -m 10 -b "$COOKIE" -c "$COOKIE" -A "$UA" \
         -H 'Accept: application/json, text/javascript, */*; q=0.01' \
         -H "Referer: $PORTAL/gportal/web/login?wlanacname=$ACNAME&wlanuserip=$USER_IP" \
         -H "Origin: $PORTAL" \
@@ -213,17 +213,51 @@ do_login() {
         --data-urlencode "data=$DATA" \
         --data-urlencode "iv=$IV" \
         "$PORTAL/gportal/web/authLogin?round=$ROUND")
+    CURL_RC=$?
+
+    if [ "$CURL_RC" -ne 0 ]; then
+        log "ERROR: authLogin 请求失败（curl exit=$CURL_RC）"
+        return 1
+    fi
+    if [ -z "$RESP" ]; then
+        log "ERROR: authLogin 返回空响应"
+        return 1
+    fi
+
+    # jsonfilter 仅用于解析认证结果，不作为发起认证请求的前置依赖。
+   
+    if ! command -v jsonfilter >/dev/null 2>&1; then
+        log "未安装 jsonfilter，已正常提交认证请求；以下为服务器原始响应，无法解析认证结果"
+        log "authLogin 原始响应: $RESP"
+        return 1
+    fi
+
+    STATUS=$(jsonfilter -s "$RESP" -e '@.status' 2>/dev/null | head -1)
+    RESULT_CODE=$(jsonfilter -s "$RESP" -e '@.data.resultCode' 2>/dev/null | head -1)
+    REASON_CODE=$(jsonfilter -s "$RESP" -e '@.data.reasoncode' 2>/dev/null | head -1)
+    [ -n "$REASON_CODE" ] || REASON_CODE=$(jsonfilter -s "$RESP" -e '@.reasoncode' 2>/dev/null | head -1)
+    INFO=$(jsonfilter -s "$RESP" -e '@.info' 2>/dev/null | head -1)
 
     log "authLogin => $RESP"
-    case "$RESP" in
-        *'"status":1'*|*'"resultCode":0'*) return 0 ;;
-    esac
-    case "$RESP" in
-        *'"reasoncode":1'*) return 0 ;;
-    esac
-    case "$RESP" in
-        *'"reasoncode":43'*) log "提示: 疑似触发设备绑定限制，建议先手动在浏览器登录一次" ;;
-    esac
+
+    if [ -n "$RESULT_CODE" ]; then
+        if [ "$RESULT_CODE" = "0" ]; then
+            return 0
+        fi
+        log "认证失败: resultCode=$RESULT_CODE reasoncode=${REASON_CODE:-未知}${INFO:+；$INFO}"
+        [ "$REASON_CODE" = "43" ] && log "提示: 疑似触发设备绑定限制，建议先手动在浏览器登录一次"
+        return 1
+    fi
+    
+    if [ "$STATUS" = "1" ]; then
+        return 0
+    fi
+    if [ "$REASON_CODE" = "1" ]; then
+        return 0
+    fi
+
+    log "认证失败: status=${STATUS:-未知} reasoncode=${REASON_CODE:-未知}${INFO:+；$INFO}"
+    [ "$REASON_CODE" = "43" ] && log "提示: 疑似触发设备绑定限制，建议先手动在浏览器登录一次"
     return 1
 }
 
@@ -238,7 +272,7 @@ do_logout() {
 case "$1" in
     diag)
         echo "== 工具检查 =="
-        for t in curl awk sed head date wc tee; do
+        for t in curl awk sed head date wc tee jsonfilter; do
             command -v "$t" >/dev/null 2>&1 && echo "  $t: OK" || echo "  $t: 缺失!"
         done
         echo "== 本机 WAN IP =="
