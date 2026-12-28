@@ -25,8 +25,8 @@ apk add jsonfilter  #仅用于解析认证结果，不作为前置依赖
 mkdir /home
 ```
 
-电脑终端使用ssh把脚本上传到路由器
-```powershell
+电脑终端使用scp把脚本上传到路由器
+```
 scp -O "giwifi-login.sh" root@192.168.1.1:/home/
 ```
 改为可执行权限
